@@ -11,6 +11,27 @@ const NOTIFICATION_TO = ["kyohei.minamiguchi0624@gmail.com", "hobbyworks.0426@gm
 // Notion CRMへの登録に失敗したときの通知先。
 const CRM_FAILURE_NOTIFICATION_TO = ["kyohei.minamiguchi0624@gmail.com"];
 
+// 海外出張期間中の案内を自動返信メールに差し込む期間（日本時間）。
+// 開始・終了は日本時間で固定し、サーバー（UTC）の時刻に引きずられないようにする。
+// 期間を過ぎたら案内は自動で出なくなるため、終了後の差し戻し作業は不要。
+const TRAVEL_NOTICE_START = new Date("2026-12-09T00:00:00+09:00");
+const TRAVEL_NOTICE_END = new Date("2027-01-21T23:59:59+09:00");
+
+function isTravelNoticePeriod(now = new Date()) {
+  return now >= TRAVEL_NOTICE_START && now <= TRAVEL_NOTICE_END;
+}
+
+// 出張期間中の案内文（Gmail不在通知で確定した文面と同内容）。
+const TRAVEL_NOTICE_TEXT_LINES = [
+  "【海外出張に伴う返信・出荷について】",
+  "12月9日（水）から1月21日（木）まで海外出張のため、期間中はメールの確認が不定期となり、返信に3営業日ほどいただく場合がございます。",
+  "",
+  "また、12月〜1月は製造ライン停止期間のため、商品の出荷を休止しております。",
+  "出荷の再開は、1月28日（木）を予定しております。",
+  "",
+  "ご不便をおかけいたしますが、何卒よろしくお願い申し上げます。",
+];
+
 // スパム対策(ベストエフォート)。サーバーレスのためインスタンスごとのメモリ上で数える。
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -154,6 +175,7 @@ function buildAutoReplyContent(data) {
     "",
     "以下の内容でお問い合わせを受け付けました。",
     "",
+    ...(isTravelNoticePeriod() ? [...TRAVEL_NOTICE_TEXT_LINES, ""] : []),
     "──────────────────",
     "",
     "お問い合わせ内容：",
@@ -209,6 +231,21 @@ function buildAutoReplyContent(data) {
         この度はWir Journeyへお問い合わせいただき、誠にありがとうございます。<br />
         以下の内容でお問い合わせを受け付けました。
       </p>
+      ${
+        isTravelNoticePeriod()
+          ? `<div style="margin: 16px 0; padding: 12px 16px; border: 1px solid #ddd; background: #fafafa;">
+        <p style="margin: 0 0 8px;"><strong>【海外出張に伴う返信・出荷について】</strong></p>
+        <p style="margin: 0 0 8px;">
+          12月9日（水）から1月21日（木）まで海外出張のため、期間中はメールの確認が不定期となり、返信に3営業日ほどいただく場合がございます。
+        </p>
+        <p style="margin: 0 0 8px;">
+          また、12月〜1月は製造ライン停止期間のため、商品の出荷を休止しております。<br />
+          出荷の再開は、1月28日（木）を予定しております。
+        </p>
+        <p style="margin: 0;">ご不便をおかけいたしますが、何卒よろしくお願い申し上げます。</p>
+      </div>`
+          : ""
+      }
       <table style="border-collapse: collapse;">
         ${rows
           .map(
