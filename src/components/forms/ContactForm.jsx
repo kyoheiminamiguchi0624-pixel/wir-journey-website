@@ -14,7 +14,7 @@ const initialState = {
   companyName: "",
   email: "",
   phone: "",
-  businessType: BUSINESS_TYPES[0].value,
+  businessType: "",
   inquiryType: INQUIRY_TYPES[0].value,
   message: "",
   // ハニーポット(ボット対策)。人には見えない欄で、入力があれば送信側で破棄される。
@@ -127,6 +127,7 @@ export function ContactForm() {
         <div className={styles.field}>
           <label htmlFor="businessType">業種</label>
           <select id="businessType" name="businessType" value={values.businessType} onChange={handleChange}>
+            <option value="">選択してください</option>
             {BUSINESS_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
                 {type.label}

@@ -51,7 +51,7 @@ function isRateLimited(request) {
 }
 
 function labelFor(options, value) {
-  return options.find((option) => option.value === value)?.label ?? value ?? "未選択";
+  return options.find((option) => option.value === value)?.label || value || "未選択";
 }
 
 function escapeHtml(value) {
